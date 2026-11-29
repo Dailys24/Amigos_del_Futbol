@@ -150,7 +150,7 @@ window.SEASON_DATA["2026"] = {
     { nombre: "Rubens (invitado)", p2500: 2, p3000: 0, abono: 0 },
     { nombre: "Daniel (invitado)", p2500: 2, p3000: 0, abono: 0 },
     { nombre: "Hugo", p2500: 2, p3000: 0, abono: 0 },
-    { nombre: "Sebas R", p2500: 2, p3000: 0, abono: 0 },
+    { nombre: "Seba R", p2500: 2, p3000: 0, abono: 0 },
     { nombre: "Kevin", p2500: 2, p3000: 0, abono: 0 },
     { nombre: "Joaquín", p2500: 1, p3000: 0, abono: 0 },
     { nombre: "Richard", p2500: 1, p3000: 0, abono: 0 },
