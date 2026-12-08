@@ -2,7 +2,7 @@ window.SEASON_DATA = window.SEASON_DATA || {};
 
 window.SEASON_DATA["2026"] = {
   anio: "2026",
-  tituloFecha: "Temporada 2026 • Fecha 59 (Lunes 07/12): Equipo ⚫ 9 - 9 Equipo 🔴 • Borrador",
+  tituloFecha: "Temporada 2026 • Fecha 59 (Lunes 07/12): Equipo ⚫ 9 - 9 Equipo 🔴",
 
   goleadores: [
     { nombre: "Angelo G", pj: 32, goles: 136 },
