@@ -43,6 +43,21 @@ function populateSeasonSelector() {
   select.value = currentSeason;
 }
 
+/**
+ * Asigna posición (`rank` 0-based para getRankBadge) respetando empates.
+ * Si un ítem tiene el mismo valor que el anterior, mantiene su mismo `rank`.
+ */
+function asignarRankConEmpates(items, getValue) {
+  let rank = 0;
+  return items.map((item, idx) => {
+    const val = getValue(item);
+    if (idx > 0 && val < getValue(items[idx - 1])) {
+      rank = idx;
+    }
+    return { ...item, rank };
+  });
+}
+
 function updateLeaders(data) {
   const sortedScorers = [...data.goleadores].sort((a, b) => b.goles - a.goles || a.pj - b.pj);
   const sortedGKs = [...data.arqueros].sort((a, b) => b.puntaje - a.puntaje);
@@ -83,10 +98,9 @@ function renderTable() {
   const filterFn = (item) => item.nombre.toLowerCase().includes(searchQuery.toLowerCase());
 
   if (currentTab === "goleadores") {
-    const list = [...data.goleadores]
-      .sort((a, b) => b.goles - a.goles || a.pj - b.pj)
-      .map((item, idx) => ({ ...item, rank: idx }))
-      .filter(filterFn);
+    // Goleadores: ordenados por goles totales; empates comparten posición (#)
+    const sorted = [...data.goleadores].sort((a, b) => b.goles - a.goles || a.pj - b.pj);
+    const list = asignarRankConEmpates(sorted, item => item.goles).filter(filterFn);
 
     formulaEl.textContent = `Temporada ${data.anio} • Ordenado por Goles Totales • Promedio = Goles / PJ`;
     countEl.textContent = `${list.length} jugadores`;
@@ -105,7 +119,7 @@ function renderTable() {
       return `
         <tr class="hover:bg-zinc-800/40 transition">
           <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
-          <td class="py-3 px-4 font-medium text-zinc-100">${p.nombre}</td>
+          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
           <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
           <td class="py-3 px-4 text-right font-bold text-emerald-400">${p.goles}</td>
           <td class="py-3 px-4 text-right text-zinc-300 font-mono text-xs">${prom}</td>
@@ -113,10 +127,9 @@ function renderTable() {
     }).join("");
 
   } else if (currentTab === "arqueros") {
-    const list = [...data.arqueros]
-      .sort((a, b) => b.puntaje - a.puntaje)
-      .map((item, idx) => ({ ...item, rank: idx }))
-      .filter(filterFn);
+    // Arqueros: Bryan (88) -> #1, Camilo (71) -> #2, Stward M (71) -> #2
+    const sorted = [...data.arqueros].sort((a, b) => b.puntaje - a.puntaje);
+    const list = asignarRankConEmpates(sorted, item => item.puntaje).filter(filterFn);
 
     formulaEl.textContent = `Temporada ${data.anio} • Fórmula: 15 pts base menos goles recibidos en la fecha`;
     countEl.textContent = `${list.length} arqueros`;
@@ -137,7 +150,7 @@ function renderTable() {
       return `
         <tr class="hover:bg-zinc-800/40 transition">
           <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
-          <td class="py-3 px-4 font-medium text-zinc-100">${p.nombre}</td>
+          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
           <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
           <td class="py-3 px-4 text-right text-zinc-300">${p.golesContra}</td>
           <td class="py-3 px-4 text-right text-zinc-400 font-mono text-xs">${prom}</td>
@@ -146,11 +159,11 @@ function renderTable() {
     }).join("");
 
   } else if (currentTab === "viejosCrack") {
-    const list = [...data.viejosCrack]
+    // Viejos Crack: ordenados por puntaje total; empates comparten posición (#)
+    const sorted = [...data.viejosCrack]
       .map(p => ({ ...p, puntaje: p.pj * 5 + p.goles * 0.5 }))
-      .sort((a, b) => b.puntaje - a.puntaje)
-      .map((item, idx) => ({ ...item, rank: idx }))
-      .filter(filterFn);
+      .sort((a, b) => b.puntaje - a.puntaje);
+    const list = asignarRankConEmpates(sorted, item => item.puntaje).filter(filterFn);
 
     formulaEl.textContent = `Temporada ${data.anio} • Fórmula: (PJ × 5 pts) + (Goles × 0.5 pts)`;
     countEl.textContent = `${list.length} jugadores`;
@@ -167,7 +180,7 @@ function renderTable() {
     tbody.innerHTML = list.map(p => `
       <tr class="hover:bg-zinc-800/40 transition">
         <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
-        <td class="py-3 px-4 font-medium text-zinc-100">${p.nombre}</td>
+        <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
         <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
         <td class="py-3 px-4 text-right text-zinc-300">${p.goles}</td>
         <td class="py-3 px-4 text-right font-bold text-amber-400">${p.puntaje.toFixed(1)}</td>
@@ -193,7 +206,7 @@ function renderTable() {
       const abonoClass = p.abono > 0 ? "text-emerald-400 font-semibold" : "text-zinc-500";
       return `
         <tr class="hover:bg-zinc-800/40 transition">
-          <td class="py-3 px-4 font-medium text-zinc-100">${p.nombre}</td>
+          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
           <td class="py-3 px-4 text-right ${p.p2500 > 0 ? 'text-amber-300 font-medium' : 'text-zinc-600'}">${p.p2500}</td>
           <td class="py-3 px-4 text-right ${p.p3000 > 0 ? 'text-rose-300 font-medium' : 'text-zinc-600'}">${p.p3000}</td>
           <td class="py-3 px-4 text-right ${abonoClass}">${formatCLP(p.abono)}</td>
