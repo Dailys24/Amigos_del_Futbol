@@ -44,15 +44,16 @@ function populateSeasonSelector() {
 }
 
 /**
- * Asigna posición (`rank` 0-based para getRankBadge) respetando empates.
- * Si un ítem tiene el mismo valor que el anterior, mantiene su mismo `rank`.
+ * Asigna posición correlativa (1, 2, 3...) sin saltarse números.
+ * Si dos ítems tienen el mismo valor, comparten posición y el siguiente
+ * avanza solo en +1.
  */
 function asignarRankConEmpates(items, getValue) {
-  let rank = 0;
+  let rank = 1;
   return items.map((item, idx) => {
     const val = getValue(item);
     if (idx > 0 && val < getValue(items[idx - 1])) {
-      rank = idx;
+      rank += 1;
     }
     return { ...item, rank };
   });
@@ -81,11 +82,17 @@ function updateLeaders(data) {
     : "Sin datos";
 }
 
-function getRankBadge(index) {
-  if (index === 0) return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs border border-amber-500/40">1</span>`;
-  if (index === 1) return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-400/20 text-zinc-300 font-bold text-xs border border-zinc-400/40">2</span>`;
-  if (index === 2) return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-700/30 text-orange-400 font-bold text-xs border border-orange-600/40">3</span>`;
-  return `<span class="text-zinc-500 font-mono text-xs pl-2">${index + 1}</span>`;
+function getRankBadge(rank) {
+  if (rank === 1) {
+    return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs border border-amber-500/40">1</span>`;
+  }
+  if (rank === 2) {
+    return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-400/20 text-zinc-300 font-bold text-xs border border-zinc-400/40">2</span>`;
+  }
+  if (rank === 3) {
+    return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-700/30 text-orange-400 font-bold text-xs border border-orange-600/40">3</span>`;
+  }
+  return `<span class="text-zinc-500 font-mono text-xs pl-2">${rank}</span>`;
 }
 
 function renderTable() {
@@ -98,7 +105,6 @@ function renderTable() {
   const filterFn = (item) => item.nombre.toLowerCase().includes(searchQuery.toLowerCase());
 
   if (currentTab === "goleadores") {
-    // Goleadores: ordenados por goles totales; empates comparten posición (#)
     const sorted = [...data.goleadores].sort((a, b) => b.goles - a.goles || a.pj - b.pj);
     const list = asignarRankConEmpates(sorted, item => item.goles).filter(filterFn);
 
@@ -127,7 +133,6 @@ function renderTable() {
     }).join("");
 
   } else if (currentTab === "arqueros") {
-    // Arqueros: Bryan (88) -> #1, Camilo (71) -> #2, Stward M (71) -> #2
     const sorted = [...data.arqueros].sort((a, b) => b.puntaje - a.puntaje);
     const list = asignarRankConEmpates(sorted, item => item.puntaje).filter(filterFn);
 
@@ -159,7 +164,6 @@ function renderTable() {
     }).join("");
 
   } else if (currentTab === "viejosCrack") {
-    // Viejos Crack: ordenados por puntaje total; empates comparten posición (#)
     const sorted = [...data.viejosCrack]
       .map(p => ({ ...p, puntaje: p.pj * 5 + p.goles * 0.5 }))
       .sort((a, b) => b.puntaje - a.puntaje);
