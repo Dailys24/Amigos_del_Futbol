@@ -1,7 +1,7 @@
 // Agrega aquí nuevos años cuando crees data/2027.js, data/2028.js, etc.
 const TEMPORADAS_DISPONIBLES = [
   { id: "2026", label: "2026" },
-  { id: "2026", label: "2027" }
+  { id: "2027", label: "2027" }
 ];
 
 // Playlist general de YouTube del club
