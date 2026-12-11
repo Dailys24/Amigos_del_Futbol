@@ -1,4 +1,5 @@
-// Agrega aquí nuevos años cuando crees data/2027.js, data/2028.js, etc.
+// Agrega aquí nuevos años en orden cronológico cuando crees data/2028.js, data/2029.js, etc.
+// El último elemento siempre se tomará como el año más reciente por defecto.
 const TEMPORADAS_DISPONIBLES = [
   { id: "2026", label: "2026" },
   { id: "2027", label: "2027" }
@@ -10,7 +11,9 @@ const PLAYLIST_YOUTUBE = {
   url: "https://youtube.com/playlist?list=PLrKduBkqmuzy4Q9sSSO1Y8DGqEcTFsvPe"
 };
 
-let currentSeason = TEMPORADAS_DISPONIBLES[0].id;
+const ANIO_MAS_RECIENTE = TEMPORADAS_DISPONIBLES[TEMPORADAS_DISPONIBLES.length - 1].id;
+
+let currentSeason = ANIO_MAS_RECIENTE;
 let currentTab = "goleadores";
 let searchQuery = "";
 let playlistInitialized = false;
@@ -249,7 +252,7 @@ function renderVideos() {
 function parsePhotoItem(entry) {
   const raw = typeof entry === "string" ? entry : (entry?.archivo || "");
   const fileName = raw.split("/").pop();
-  const baseName = fileName.replace(/\.[^.]+$/, ""); // Quita .jpeg, .jpg, .png, etc.
+  const baseName = fileName.replace(/\.[^.]+$/, "");
   const src = raw.includes("/") ? raw : `data/fotos/${raw}`;
 
   return {
