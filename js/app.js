@@ -31,9 +31,18 @@ function getActiveData() {
     tituloFecha: `Temporada ${currentSeason} • Sin datos cargados`,
     goleadores: [],
     arqueros: [],
-    viejosCrack: [],
-    finanzas: []
+    viejosCrack: []
   };
+}
+
+function getFinanzasData(seasonData) {
+  if (Array.isArray(window.FINANZAS_DATA)) {
+    return window.FINANZAS_DATA;
+  }
+  if (Array.isArray(seasonData?.finanzas)) {
+    return seasonData.finanzas;
+  }
+  return [];
 }
 
 function populateSeasonSelector() {
@@ -193,10 +202,11 @@ function renderTable() {
     ).join("");
 
   } else if (currentTab === "finanzas") {
-    const list = data.finanzas.filter(filterFn);
+    const finanzasItems = getFinanzasData(data);
+    const list = finanzasItems.filter(filterFn);
     const totalAbonos = list.reduce((acc, item) => acc + item.abono, 0);
 
-    formulaEl.textContent = `Temporada ${data.anio} • Total abonos visibles: ${formatCLP(totalAbonos)}`;
+    formulaEl.textContent = `Cuenta activa (independiente de temporada) • Total abonos visibles: ${formatCLP(totalAbonos)}`;
     countEl.textContent = `${list.length} registros`;
 
     thead.innerHTML = `
