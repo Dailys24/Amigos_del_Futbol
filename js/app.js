@@ -277,6 +277,11 @@ function closePhotoModal() {
   document.getElementById("modal-photo-img").src = "";
 }
 
+function closeRulesModal() {
+  const modal = document.getElementById("rules-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
 function renderPhotos() {
   const grid = document.getElementById("photos-grid");
   const emptyMsg = document.getElementById("photos-empty-msg");
@@ -395,6 +400,18 @@ document.getElementById("search-input").addEventListener("input", (e) => {
 document.getElementById("close-photo-modal").addEventListener("click", closePhotoModal);
 document.getElementById("photo-modal").addEventListener("click", (e) => {
   if (e.target.id === "photo-modal") closePhotoModal();
+});
+
+document.getElementById("close-rules-x")?.addEventListener("click", closeRulesModal);
+document.getElementById("accept-rules-btn")?.addEventListener("click", closeRulesModal);
+document.getElementById("rules-modal")?.addEventListener("click", (e) => {
+  if (e.target.id === "rules-modal") closeRulesModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closePhotoModal();
+    closeRulesModal();
+  }
 });
 
 populateSeasonSelector();
