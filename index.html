@@ -205,6 +205,60 @@
       </div>
     </div>
 
+    <!-- MODAL DE REGLAS DEL FÚTBOL AL ENTRAR -->
+    <div id="rules-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm p-4 flex items-center justify-center">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 bg-zinc-950/90 border-b border-zinc-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]"></span>
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Amigos del Fútbol</p>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Reglas del Fútbol</h2>
+            </div>
+          </div>
+          <button
+            id="close-rules-x"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition"
+          >
+            Cerrar ✕
+          </button>
+        </div>
+
+        <div class="p-5 max-h-[70vh] overflow-y-auto space-y-3 text-sm text-zinc-300 leading-relaxed">
+          <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
+            <p><strong class="text-white">1. Inscripción personal:</strong> Anótate tú mismo, no a terceros, salvo que sea un familiar o amigo directo al que ya le consultaste y te confirmó que asistirá.</p>
+          </div>
+          <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
+            <p><strong class="text-white">2. Titulares (si no jugaste el partido anterior):</strong> Una vez abierta la lista, tienes plazo hasta el día anterior del partido a las 20:59 hrs para anotarte como titular.</p>
+          </div>
+          <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
+            <p><strong class="text-white">3. Reservas (si jugaste el partido anterior):</strong> Si jugaste el partido previo (lunes o jueves), puedes anotarte como reserva. Si no se completan los cupos, desde el día anterior a las 21:00 hrs los reservas podrán pasar a titulares.</p>
+          </div>
+          <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
+            <p><strong class="text-white">4. Subida de reservas:</strong> Si no jugaste el partido anterior y no alcanzaste a anotarte como titular antes del cierre, quedas automáticamente como reserva y podrás subir a titular a medida que avancen los cupos disponibles.</p>
+          </div>
+          <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
+            <p><strong class="text-white">5. Pago de cancha:</strong> La cancha se paga antes de jugar; si no alcanzas a pagarla antes, tienes un plazo máximo de 24 horas después del partido para transferir.</p>
+          </div>
+          <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
+            <p><strong class="text-white">6. Respeto:</strong> Respeta siempre a tus compañeros y rivales, tanto dentro como fuera de la cancha.</p>
+          </div>
+          <p class="pt-1 text-center font-bold text-emerald-400">7. ¡Que viva el fútbol!</p>
+        </div>
+
+        <div class="px-5 py-3.5 bg-zinc-950/90 border-t border-zinc-800 flex justify-end">
+          <button
+            id="accept-rules-btn"
+            type="button"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition"
+          >
+            Entendido, entrar al sitio
+          </button>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-zinc-600">
