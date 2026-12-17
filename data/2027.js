@@ -15,7 +15,6 @@ window.SEASON_DATA["2027"] = {
     { nombre: "Eddy", pj: 1, goles: 0 },
     { nombre: "Cristian", pj: 1, goles: 0 },
     { nombre: "Christian dad", pj: 1, goles: 0 },
-    { nombre: "Omar", pj: 1, goles: 0 },
     { nombre: "Jorge", pj: 1, goles: 0 },
     { nombre: "Daniel", pj: 1, goles: 0 }
   ],
