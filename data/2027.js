@@ -13,15 +13,15 @@ window.SEASON_DATA["2027"] = {
     { nombre: "James", pj: 1, goles: 3 },
     { nombre: "Nico V", pj: 2, goles: 4 },
     { nombre: "Angelo B", pj: 1, goles: 2 },
-    { nombre: "Cristian", pj: 2, goles: 2 },
+    { nombre: "Cristian M", pj: 2, goles: 2 },
     { nombre: "Andrés", pj: 1, goles: 2 },
     { nombre: "Jorge dad", pj: 2, goles: 2 },
     { nombre: "Elias", pj: 1, goles: 1 },
-    { nombre: "Miguel", pj: 1, goles: 1 },
+    { nombre: "Miguel G", pj: 1, goles: 1 },
     { nombre: "Diego", pj: 1, goles: 1 },
     { nombre: "Eddy", pj: 2, goles: 0 },
     { nombre: "Christian dad", pj: 1, goles: 0 },
-    { nombre: "Daniel", pj: 1, goles: 0 },
+    { nombre: "Daniel T", pj: 1, goles: 0 },
     { nombre: "Gonzalo S", pj: 1, goles: 0 },
     { nombre: "Pato dad", pj: 1, goles: 0 }
   ],
@@ -33,8 +33,8 @@ window.SEASON_DATA["2027"] = {
   viejosCrack: [
     { nombre: "Jorge dad", pj: 2, goles: 2 },
     { nombre: "Richard", pj: 1, goles: 3 },
-    { nombre: "Miguel", pj: 1, goles: 1 },
+    { nombre: "Miguel G", pj: 1, goles: 1 },
     { nombre: "Christian dad", pj: 1, goles: 0 },
-    { nombre: "Daniel", pj: 1, goles: 0 }
+    { nombre: "Daniel T", pj: 1, goles: 0 }
   ]
 };
