@@ -9,7 +9,7 @@ window.SEASON_DATA["2027"] = {
     { nombre: "Máximo V", pj: 1, goles: 4 },
     { nombre: "Angelo G", pj: 1, goles: 3 },
     { nombre: "Richard", pj: 1, goles: 3 },
-    { nombre: "Jorge V", pj: 1, goles: 3 },
+    { nombre: "Jorge V", pj: 2, goles: 3 },
     { nombre: "James", pj: 1, goles: 3 },
     { nombre: "Nico V", pj: 2, goles: 4 },
     { nombre: "Angelo B", pj: 1, goles: 2 },
@@ -21,7 +21,6 @@ window.SEASON_DATA["2027"] = {
     { nombre: "Diego", pj: 1, goles: 1 },
     { nombre: "Eddy", pj: 2, goles: 0 },
     { nombre: "Christian dad", pj: 1, goles: 0 },
-    { nombre: "Jorge", pj: 1, goles: 0 },
     { nombre: "Daniel", pj: 1, goles: 0 },
     { nombre: "Gonzalo S", pj: 1, goles: 0 },
     { nombre: "Pato dad", pj: 1, goles: 0 }
