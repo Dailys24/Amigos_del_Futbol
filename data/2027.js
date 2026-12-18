@@ -21,14 +21,16 @@ window.SEASON_DATA["2027"] = {
     { nombre: "Diego", pj: 1, goles: 1 },
     { nombre: "Eddy", pj: 2, goles: 0 },
     { nombre: "Christian dad", pj: 1, goles: 0 },
+    { nombre: "Omar", pj: 1, goles: 0 },
     { nombre: "Jorge", pj: 1, goles: 0 },
     { nombre: "Daniel", pj: 1, goles: 0 },
     { nombre: "Gonzalo S", pj: 1, goles: 0 },
     { nombre: "Pato dad", pj: 1, goles: 0 }
   ],
   arqueros: [
-    { nombre: "Omar", pj: 2, golesContra: 21, puntaje: 9 },
-    { nombre: "Stward", pj: 1, golesContra: 11, puntaje: 4 }
+    { nombre: "Omar", pj: 1, golesContra: 9, puntaje: 6 },
+    { nombre: "Stward", pj: 1, golesContra: 11, puntaje: 4 },
+    { nombre: "Camilo", pj: 1, golesContra: 12, puntaje: 3 }
   ],
   viejosCrack: [
     { nombre: "Jorge dad", pj: 2, goles: 2 },
