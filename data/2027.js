@@ -2,7 +2,7 @@ window.SEASON_DATA = window.SEASON_DATA || {};
 
 window.SEASON_DATA["2027"] = {
   anio: "2027",
-  tituloFecha: "Temporada 2027 • Fecha 3 (Lunes 21/12) • ⚫ 11 - 9 🔴",
+  tituloFecha: "Temporada 2027 • Fecha 3 (Lunes 21/12) • ⚫ 9 - 11 🔴",
   goleadores: [
     { nombre: "Máximo V", pj: 2, goles: 7 },
     { nombre: "Angelo G", pj: 2, goles: 7 },
