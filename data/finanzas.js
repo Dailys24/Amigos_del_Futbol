@@ -1,17 +1,26 @@
-// Finanzas reiniciadas tras el asado
+// Finanzas reiniciadas tras el asado • Actualizado al Jueves 17/12
 window.FINANZAS_DATA = [
-  { nombre: "Eddy", p2500: 0, p3000: 1, abono: 500 },
-  { nombre: "Cristian M", p2500: 0, p3000: 1, abono: 500 },
+  { nombre: "Eddy", p2500: 0, p3000: 2, abono: 1000 },
+  { nombre: "Cristian M", p2500: 0, p3000: 2, abono: 1000 },
+  { nombre: "Jorge dad", p2500: 0, p3000: 2, abono: 1000 },
+  { nombre: "Jorge V", p2500: 0, p3000: 2, abono: 1000 },
+  { nombre: "Nico V", p2500: 0, p3000: 2, abono: 1000 },
   { nombre: "Christian dad", p2500: 0, p3000: 1, abono: 500 },
   { nombre: "Elias", p2500: 0, p3000: 1, abono: 500 },
   { nombre: "Angelo G", p2500: 0, p3000: 1, abono: 500 },
-  { nombre: "Jorge dad", p2500: 0, p3000: 1, abono: 500 },
   { nombre: "Omar", p2500: 0, p3000: 1, abono: 500 },
   { nombre: "Miguel G", p2500: 0, p3000: 1, abono: 500 },
-  { nombre: "Jorge V", p2500: 0, p3000: 1, abono: 500 },
   { nombre: "Daniel T", p2500: 0, p3000: 1, abono: 500 },
-  { nombre: "Nico V", p2500: 0, p3000: 1, abono: 500 },
+  { nombre: "Stward", p2500: 0, p3000: 1, abono: 500 },
+  { nombre: "Gonzalo S", p2500: 0, p3000: 1, abono: 500 },
+  { nombre: "Pato dad", p2500: 0, p3000: 1, abono: 500 },
+  { nombre: "Máximo V", p2500: 0, p3000: 1, abono: 500 },
   { nombre: "Joaquín", p2500: 1, p3000: 0, abono: 0 },
   { nombre: "Angelo B", p2500: 1, p3000: 0, abono: 0 },
-  { nombre: "Richard", p2500: 1, p3000: 0, abono: 0 }
+  { nombre: "Richard", p2500: 1, p3000: 0, abono: 0 },
+  { nombre: "Cristian P", p2500: 1, p3000: 0, abono: 0 },
+  { nombre: "James", p2500: 1, p3000: 0, abono: 0 },
+  { nombre: "Camilo", p2500: 1, p3000: 0, abono: 0 },
+  { nombre: "Diego", p2500: 1, p3000: 0, abono: 0 },
+  { nombre: "Andrés", p2500: 1, p3000: 0, abono: 0 }
 ];
