@@ -48,6 +48,50 @@ function getFinanzasData(seasonData) {
   return [];
 }
 
+function obtenerCumpleanosHoy(fechaReferencia = new Date()) {
+  const catalogo = window.JUGADORES_DATA || {};
+  const diaHoy = fechaReferencia.getDate();
+  const mesHoy = fechaReferencia.getMonth() + 1;
+  const anioHoy = fechaReferencia.getFullYear();
+
+  return Object.entries(catalogo)
+    .map(([nombre, info]) => {
+      const nacimiento = info?.nacimiento;
+      if (!nacimiento || typeof nacimiento !== "string") return null;
+
+      const partes = nacimiento.split("-").map(Number);
+      if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+
+      const [anioNac, mesNac, diaNac] = partes;
+      if (mesNac !== mesHoy || diaNac !== diaHoy) return null;
+
+      return {
+        nombre,
+        edad: anioHoy - anioNac
+      };
+    })
+    .filter(Boolean);
+}
+
+function renderBirthdayBanner() {
+  const banner = document.getElementById("birthday-banner");
+  const textEl = document.getElementById("birthday-banner-text");
+  if (!banner || !textEl) return;
+
+  const cumpleaneros = obtenerCumpleanosHoy();
+  if (cumpleaneros.length === 0) {
+    banner.classList.add("hidden");
+    return;
+  }
+
+  const mensajes = cumpleaneros.map(
+    (j) => `¡Hoy es el cumpleaños número ${j.edad} de ${escapeHtml(j.nombre)}!`
+  );
+
+  textEl.innerHTML = mensajes.join(' <span class="text-amber-300 mx-1.5">•</span> ');
+  banner.classList.remove("hidden");
+}
+
 function populateSeasonSelector() {
   const select = document.getElementById("season-select");
   select.innerHTML = TEMPORADAS_DISPONIBLES
@@ -397,6 +441,10 @@ document.getElementById("search-input").addEventListener("input", (e) => {
   updateActiveView();
 });
 
+document.getElementById("dismiss-birthday-banner")?.addEventListener("click", () => {
+  document.getElementById("birthday-banner")?.classList.add("hidden");
+});
+
 document.getElementById("close-photo-modal").addEventListener("click", closePhotoModal);
 document.getElementById("photo-modal").addEventListener("click", (e) => {
   if (e.target.id === "photo-modal") closePhotoModal();
@@ -415,4 +463,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 populateSeasonSelector();
+renderBirthdayBanner();
 renderSeason();
