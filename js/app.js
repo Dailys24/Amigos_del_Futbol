@@ -80,14 +80,8 @@ function getActiveData() {
   };
 }
 
-function getFinanzasData(seasonData) {
-  if (Array.isArray(window.FINANZAS_DATA)) {
-    return window.FINANZAS_DATA;
-  }
-  if (Array.isArray(seasonData?.finanzas)) {
-    return seasonData.finanzas;
-  }
-  return [];
+function getFinanzasData() {
+  return Array.isArray(window.FINANZAS_DATA) ? window.FINANZAS_DATA : [];
 }
 
 function obtenerCumpleanosHoy(fechaReferencia = new Date()) {
@@ -435,7 +429,7 @@ function renderTable() {
     bindPlayerRowClicks(tbody);
 
   } else if (currentTab === "finanzas") {
-    const finanzasItems = getFinanzasData(data);
+    const finanzasItems = getFinanzasData();
     const list = finanzasItems.filter(filterFn);
     const totalAbonos = list.reduce((acc, item) => acc + item.abono, 0);
 
