@@ -140,7 +140,6 @@ function obtenerHistorialJugador(nombre) {
 
   let totalPj = 0;
   let totalGoles = 0;
-  let totalGkPj = 0;
   const porTemporada = [];
 
   for (const temp of seasonsOrdenadas) {
@@ -154,20 +153,17 @@ function obtenerHistorialJugador(nombre) {
       (item) => normalizarNombre(item.nombre) === target
     );
 
-    const pj = scorerEntry?.pj || 0;
+    const pj = (scorerEntry?.pj || 0) + (gkEntry?.pj || 0);
     const goles = scorerEntry?.goles || 0;
-    const gkPj = gkEntry?.pj || 0;
 
     if (scorerEntry || gkEntry) {
       totalPj += pj;
       totalGoles += goles;
-      totalGkPj += gkPj;
 
       porTemporada.push({
         anio: temp.label,
         pj,
-        goles,
-        gkPj
+        goles
       });
     }
   }
@@ -175,7 +171,6 @@ function obtenerHistorialJugador(nombre) {
   return {
     totalPj,
     totalGoles,
-    totalGkPj,
     porTemporada
   };
 }
@@ -192,7 +187,6 @@ function openPlayerModal(nombre) {
 
   const metaPartes = [posicionTexto];
   if (edad !== null) metaPartes.push(`${edad} años`);
-  if (ficha?.nacimiento) metaPartes.push(`Nac. ${ficha.nacimiento}`);
 
   const historial = obtenerHistorialJugador(nombre);
 
@@ -200,7 +194,6 @@ function openPlayerModal(nombre) {
   document.getElementById("player-modal-meta").textContent = metaPartes.join(" • ");
   document.getElementById("player-total-pj").textContent = historial.totalPj;
   document.getElementById("player-total-goals").textContent = historial.totalGoles;
-  document.getElementById("player-total-gk-pj").textContent = historial.totalGkPj;
 
   const breakdownEl = document.getElementById("player-season-breakdown");
   if (historial.porTemporada.length === 0) {
@@ -214,7 +207,6 @@ function openPlayerModal(nombre) {
             <div class="flex items-center gap-3 text-zinc-300">
               <span><strong>${row.pj}</strong> PJ</span>
               <span><strong>${row.goles}</strong> Goles</span>
-              <span class="text-sky-400"><strong>${row.gkPj}</strong> PJ Arquero</span>
             </div>
           </div>
         `
