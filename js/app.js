@@ -134,13 +134,77 @@ function renderBirthdayBanner() {
   banner.classList.remove("hidden");
 }
 
+function obtenerGanadoresMaximo(items, getValue) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  let maxVal = -Infinity;
+  for (const item of items) {
+    const val = getValue(item);
+    if (typeof val === "number" && !Number.isNaN(val) && val > maxVal) {
+      maxVal = val;
+    }
+  }
+  if (maxVal === -Infinity) return [];
+  return items.filter((item) => getValue(item) === maxVal);
+}
+
+function obtenerPremiosJugador(nombre) {
+  const target = normalizarNombre(nombre);
+  const seasonsOrdenadas = [...TEMPORADAS_DISPONIBLES].sort((a, b) => Number(a.id) - Number(b.id));
+  const premios = [];
+
+  for (const temp of seasonsOrdenadas) {
+    const seasonData = window.SEASON_DATA?.[temp.id];
+    if (!seasonData) continue;
+
+    const anioLabel = seasonData.anio || temp.label;
+
+    const ganadoresGoleador = obtenerGanadoresMaximo(
+      seasonData.goleadores || [],
+      (p) => p.goles
+    );
+    if (ganadoresGoleador.some((p) => normalizarNombre(p.nombre) === target)) {
+      premios.push({
+        icono: "⚽",
+        titulo: `Mejor goleador temporada ${anioLabel}`,
+        color: "text-emerald-400"
+      });
+    }
+
+    const ganadoresArquero = obtenerGanadoresMaximo(
+      seasonData.arqueros || [],
+      (p) => p.puntaje
+    );
+    if (ganadoresArquero.some((p) => normalizarNombre(p.nombre) === target)) {
+      premios.push({
+        icono: "🧤",
+        titulo: `Mejor arquero temporada ${anioLabel}`,
+        color: "text-sky-400"
+      });
+    }
+
+    const vcConPuntaje = (seasonData.viejosCrack || []).map((p) => ({
+      ...p,
+      puntaje: p.pj * 5 + p.goles * 0.5
+    }));
+    const ganadoresVC = obtenerGanadoresMaximo(vcConPuntaje, (p) => p.puntaje);
+    if (ganadoresVC.some((p) => normalizarNombre(p.nombre) === target)) {
+      premios.push({
+        icono: "🎖️",
+        titulo: `Mejor Viejo Crack temporada ${anioLabel}`,
+        color: "text-amber-400"
+      });
+    }
+  }
+
+  return premios;
+}
+
 function obtenerHistorialJugador(nombre) {
   const target = normalizarNombre(nombre);
   const seasonsOrdenadas = [...TEMPORADAS_DISPONIBLES].sort((a, b) => Number(a.id) - Number(b.id));
 
   let totalPj = 0;
   let totalGoles = 0;
-  const porTemporada = [];
 
   for (const temp of seasonsOrdenadas) {
     const seasonData = window.SEASON_DATA?.[temp.id];
@@ -153,25 +217,13 @@ function obtenerHistorialJugador(nombre) {
       (item) => normalizarNombre(item.nombre) === target
     );
 
-    const pj = (scorerEntry?.pj || 0) + (gkEntry?.pj || 0);
-    const goles = scorerEntry?.goles || 0;
-
-    if (scorerEntry || gkEntry) {
-      totalPj += pj;
-      totalGoles += goles;
-
-      porTemporada.push({
-        anio: temp.label,
-        pj,
-        goles
-      });
-    }
+    totalPj += (scorerEntry?.pj || 0) + (gkEntry?.pj || 0);
+    totalGoles += scorerEntry?.goles || 0;
   }
 
   return {
     totalPj,
-    totalGoles,
-    porTemporada
+    totalGoles
   };
 }
 
@@ -189,25 +241,23 @@ function openPlayerModal(nombre) {
   if (edad !== null) metaPartes.push(`${edad} años`);
 
   const historial = obtenerHistorialJugador(nombre);
+  const premios = obtenerPremiosJugador(nombre);
 
   document.getElementById("player-modal-name").textContent = nombre;
   document.getElementById("player-modal-meta").textContent = metaPartes.join(" • ");
   document.getElementById("player-total-pj").textContent = historial.totalPj;
   document.getElementById("player-total-goals").textContent = historial.totalGoles;
 
-  const breakdownEl = document.getElementById("player-season-breakdown");
-  if (historial.porTemporada.length === 0) {
-    breakdownEl.innerHTML = `<p class="text-xs text-zinc-500 py-3 text-center">Sin participaciones registradas en temporadas.</p>`;
+  const awardsEl = document.getElementById("player-awards-list");
+  if (premios.length === 0) {
+    awardsEl.innerHTML = `<p class="text-xs text-zinc-500 py-3 text-center">Aún no registra premios ganados.</p>`;
   } else {
-    breakdownEl.innerHTML = historial.porTemporada
+    awardsEl.innerHTML = premios
       .map(
-        (row) => `
-          <div class="flex items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3.5 py-2.5 text-xs">
-            <span class="font-bold text-emerald-400">Temporada ${escapeHtml(row.anio)}</span>
-            <div class="flex items-center gap-3 text-zinc-300">
-              <span><strong>${row.pj}</strong> PJ</span>
-              <span><strong>${row.goles}</strong> Goles</span>
-            </div>
+        (premio) => `
+          <div class="flex items-center gap-2.5 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+            <span class="text-base shrink-0">${premio.icono}</span>
+            <span class="font-semibold ${premio.color}">${escapeHtml(premio.titulo)}</span>
           </div>
         `
       )
