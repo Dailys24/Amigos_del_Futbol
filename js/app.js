@@ -424,7 +424,7 @@ function renderTable() {
       </tr>`;
 
     tbody.innerHTML = list.map(p => `
-      <tr class="hover:bg-zinc-800/40 transition">
+      <tr data-player="${escapeHtml(p.nombre)}" class="hover:bg-zinc-800/40 transition cursor-pointer">
         <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
         <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}${getPosicionBadge(p.nombre)}</td>
         <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
@@ -432,6 +432,7 @@ function renderTable() {
         <td class="py-3 px-4 text-right font-bold text-amber-400">${p.puntaje.toFixed(1)}</td>
       </tr>`
     ).join("");
+    bindPlayerRowClicks(tbody);
 
   } else if (currentTab === "finanzas") {
     const finanzasItems = getFinanzasData(data);
