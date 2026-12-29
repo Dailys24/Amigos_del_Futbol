@@ -8,7 +8,7 @@ window.SEASON_DATA["2026"] = {
     { nombre: "Angelo G", pj: 33, goles: 142 },
     { nombre: "Jorge V", pj: 33, goles: 99 },
     { nombre: "Máximo V", pj: 18, goles: 78 },
-    { nombre: "Cristian", pj: 32, goles: 62 },
+    { nombre: "Cristian M", pj: 32, goles: 62 },
     { nombre: "Willy", pj: 20, goles: 57 },
     { nombre: "Miguel G", pj: 37, goles: 57 },
     { nombre: "Juan", pj: 25, goles: 51 },
