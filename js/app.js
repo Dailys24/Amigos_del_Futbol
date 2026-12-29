@@ -11,6 +11,13 @@ const PLAYLIST_YOUTUBE = {
   url: "https://youtube.com/playlist?list=PLrKduBkqmuzy4Q9sSSO1Y8DGqEcTFsvPe"
 };
 
+const POSICIONES_LABEL = {
+  DEL: "Delantero",
+  MED: "Mediocampista",
+  DEF: "Defensa",
+  ARQ: "Arquero"
+};
+
 const ANIO_MAS_RECIENTE = TEMPORADAS_DISPONIBLES[TEMPORADAS_DISPONIBLES.length - 1].id;
 
 let currentSeason = ANIO_MAS_RECIENTE;
@@ -26,6 +33,41 @@ function escapeHtml(str) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function normalizarNombre(nombre) {
+  return String(nombre || "").trim().toLowerCase();
+}
+
+function getJugadorFicha(nombre) {
+  const catalogo = window.JUGADORES_DATA || {};
+  if (catalogo[nombre]) return catalogo[nombre];
+
+  const target = normalizarNombre(nombre);
+  const match = Object.entries(catalogo).find(([key]) => normalizarNombre(key) === target);
+  return match ? match[1] : null;
+}
+
+function calcularEdad(nacimientoStr, fechaReferencia = new Date()) {
+  if (!nacimientoStr || typeof nacimientoStr !== "string") return null;
+  const partes = nacimientoStr.split("-").map(Number);
+  if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+
+  const [anioNac, mesNac, diaNac] = partes;
+  let edad = fechaReferencia.getFullYear() - anioNac;
+  const mesActual = fechaReferencia.getMonth() + 1;
+  const diaActual = fechaReferencia.getDate();
+
+  if (mesActual < mesNac || (mesActual === mesNac && diaActual < diaNac)) {
+    edad -= 1;
+  }
+  return edad;
+}
+
+function getPosicionBadge(nombre) {
+  const codigo = getJugadorFicha(nombre)?.posicion;
+  if (!codigo || !POSICIONES_LABEL[codigo]) return "";
+  return `<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700/80 align-middle">${escapeHtml(codigo)}</span>`;
 }
 
 function getActiveData() {
@@ -92,6 +134,102 @@ function renderBirthdayBanner() {
   banner.classList.remove("hidden");
 }
 
+function obtenerHistorialJugador(nombre) {
+  const target = normalizarNombre(nombre);
+  const seasonsOrdenadas = [...TEMPORADAS_DISPONIBLES].sort((a, b) => Number(a.id) - Number(b.id));
+
+  let totalPj = 0;
+  let totalGoles = 0;
+  let totalGkPj = 0;
+  const porTemporada = [];
+
+  for (const temp of seasonsOrdenadas) {
+    const seasonData = window.SEASON_DATA?.[temp.id];
+    if (!seasonData) continue;
+
+    const scorerEntry = (seasonData.goleadores || []).find(
+      (item) => normalizarNombre(item.nombre) === target
+    );
+    const gkEntry = (seasonData.arqueros || []).find(
+      (item) => normalizarNombre(item.nombre) === target
+    );
+
+    const pj = scorerEntry?.pj || 0;
+    const goles = scorerEntry?.goles || 0;
+    const gkPj = gkEntry?.pj || 0;
+
+    if (scorerEntry || gkEntry) {
+      totalPj += pj;
+      totalGoles += goles;
+      totalGkPj += gkPj;
+
+      porTemporada.push({
+        anio: temp.label,
+        pj,
+        goles,
+        gkPj
+      });
+    }
+  }
+
+  return {
+    totalPj,
+    totalGoles,
+    totalGkPj,
+    porTemporada
+  };
+}
+
+function openPlayerModal(nombre) {
+  const modal = document.getElementById("player-modal");
+  if (!modal) return;
+
+  const ficha = getJugadorFicha(nombre);
+  const edad = ficha ? calcularEdad(ficha.nacimiento) : null;
+  const posicionTexto = ficha?.posicion
+    ? (POSICIONES_LABEL[ficha.posicion] || ficha.posicion)
+    : "Posición sin registrar";
+
+  const metaPartes = [posicionTexto];
+  if (edad !== null) metaPartes.push(`${edad} años`);
+  if (ficha?.nacimiento) metaPartes.push(`Nac. ${ficha.nacimiento}`);
+
+  const historial = obtenerHistorialJugador(nombre);
+
+  document.getElementById("player-modal-name").textContent = nombre;
+  document.getElementById("player-modal-meta").textContent = metaPartes.join(" • ");
+  document.getElementById("player-total-pj").textContent = historial.totalPj;
+  document.getElementById("player-total-goals").textContent = historial.totalGoles;
+  document.getElementById("player-total-gk-pj").textContent = historial.totalGkPj;
+
+  const breakdownEl = document.getElementById("player-season-breakdown");
+  if (historial.porTemporada.length === 0) {
+    breakdownEl.innerHTML = `<p class="text-xs text-zinc-500 py-3 text-center">Sin participaciones registradas en temporadas.</p>`;
+  } else {
+    breakdownEl.innerHTML = historial.porTemporada
+      .map(
+        (row) => `
+          <div class="flex items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3.5 py-2.5 text-xs">
+            <span class="font-bold text-emerald-400">Temporada ${escapeHtml(row.anio)}</span>
+            <div class="flex items-center gap-3 text-zinc-300">
+              <span><strong>${row.pj}</strong> PJ</span>
+              <span><strong>${row.goles}</strong> Goles</span>
+              <span class="text-sky-400"><strong>${row.gkPj}</strong> PJ Arquero</span>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  modal.classList.remove("hidden");
+}
+
+function closePlayerModal() {
+  const modal = document.getElementById("player-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
 function populateSeasonSelector() {
   const select = document.getElementById("season-select");
   select.innerHTML = TEMPORADAS_DISPONIBLES
@@ -100,11 +238,6 @@ function populateSeasonSelector() {
   select.value = currentSeason;
 }
 
-/**
- * Asigna posición correlativa (1, 2, 3...) sin saltarse números.
- * Si dos ítems tienen el mismo valor, comparten posición y el siguiente
- * avanza solo en +1.
- */
 function asignarRankConEmpates(items, getValue) {
   let rank = 1;
   return items.map((item, idx) => {
@@ -152,6 +285,14 @@ function getRankBadge(rank) {
   return `<span class="text-zinc-500 font-mono text-xs pl-2">${rank}</span>`;
 }
 
+function bindPlayerRowClicks(tbody) {
+  tbody.querySelectorAll("tr[data-player]").forEach((row) => {
+    row.addEventListener("click", () => {
+      openPlayerModal(row.dataset.player);
+    });
+  });
+}
+
 function renderTable() {
   const data = getActiveData();
   const thead = document.getElementById("table-head");
@@ -180,14 +321,15 @@ function renderTable() {
     tbody.innerHTML = list.map(p => {
       const prom = p.pj > 0 ? (p.goles / p.pj).toFixed(2) : "0.00";
       return `
-        <tr class="hover:bg-zinc-800/40 transition">
+        <tr data-player="${escapeHtml(p.nombre)}" class="hover:bg-zinc-800/40 transition cursor-pointer">
           <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
-          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
+          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}${getPosicionBadge(p.nombre)}</td>
           <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
           <td class="py-3 px-4 text-right font-bold text-emerald-400">${p.goles}</td>
           <td class="py-3 px-4 text-right text-zinc-300 font-mono text-xs">${prom}</td>
         </tr>`;
     }).join("");
+    bindPlayerRowClicks(tbody);
 
   } else if (currentTab === "arqueros") {
     const sorted = [...data.arqueros].sort((a, b) => b.puntaje - a.puntaje);
@@ -210,15 +352,16 @@ function renderTable() {
       const prom = p.pj > 0 ? (p.golesContra / p.pj).toFixed(2) : "0.00";
       const ptsColor = p.puntaje >= 0 ? "text-sky-400" : "text-rose-400";
       return `
-        <tr class="hover:bg-zinc-800/40 transition">
+        <tr data-player="${escapeHtml(p.nombre)}" class="hover:bg-zinc-800/40 transition cursor-pointer">
           <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
-          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
+          <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}${getPosicionBadge(p.nombre)}</td>
           <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
           <td class="py-3 px-4 text-right text-zinc-300">${p.golesContra}</td>
           <td class="py-3 px-4 text-right text-zinc-400 font-mono text-xs">${prom}</td>
           <td class="py-3 px-4 text-right font-bold ${ptsColor}">${p.puntaje}</td>
         </tr>`;
     }).join("");
+    bindPlayerRowClicks(tbody);
 
   } else if (currentTab === "viejosCrack") {
     const sorted = [...data.viejosCrack]
@@ -241,7 +384,7 @@ function renderTable() {
     tbody.innerHTML = list.map(p => `
       <tr class="hover:bg-zinc-800/40 transition">
         <td class="py-3 px-4">${getRankBadge(p.rank)}</td>
-        <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}</td>
+        <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(p.nombre)}${getPosicionBadge(p.nombre)}</td>
         <td class="py-3 px-4 text-right text-zinc-400">${p.pj}</td>
         <td class="py-3 px-4 text-right text-zinc-300">${p.goles}</td>
         <td class="py-3 px-4 text-right font-bold text-amber-400">${p.puntaje.toFixed(1)}</td>
@@ -450,6 +593,11 @@ document.getElementById("photo-modal").addEventListener("click", (e) => {
   if (e.target.id === "photo-modal") closePhotoModal();
 });
 
+document.getElementById("close-player-modal")?.addEventListener("click", closePlayerModal);
+document.getElementById("player-modal")?.addEventListener("click", (e) => {
+  if (e.target.id === "player-modal") closePlayerModal();
+});
+
 document.getElementById("close-rules-x")?.addEventListener("click", closeRulesModal);
 document.getElementById("accept-rules-btn")?.addEventListener("click", closeRulesModal);
 document.getElementById("rules-modal")?.addEventListener("click", (e) => {
@@ -458,6 +606,7 @@ document.getElementById("rules-modal")?.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closePhotoModal();
+    closePlayerModal();
     closeRulesModal();
   }
 });
