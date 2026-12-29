@@ -33,7 +33,7 @@ window.SEASON_DATA["2027"] = {
   arqueros: [
     { nombre: "Omar", pj: 2, golesContra: 20, puntaje: 10 },
     { nombre: "Ponce", pj: 2, golesContra: 25, puntaje: 5 },
-    { nombre: "Stward", pj: 1, golesContra: 11, puntaje: 4 },
+    { nombre: "Stward M", pj: 1, golesContra: 11, puntaje: 4 },
     { nombre: "Camilo", pj: 1, golesContra: 12, puntaje: 3 }
   ],
   viejosCrack: [
