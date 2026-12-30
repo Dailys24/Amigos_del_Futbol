@@ -7,7 +7,7 @@ window.JUGADORES_DATA = {
   "Nico V": { nacimiento: "1989-11-04", posicion: "MED" },
   "Stward M": { nacimiento: "1996-04-12", posicion: "ARQ" },
   "Eddy": { nacimiento: "1997-01-26", posicion: "DEF" },
-  "Elías": { nacimiento: "1999-05-10", posicion: "DEF" },
+  "Elias": { nacimiento: "1999-05-10", posicion: "DEF" },
   "Nico A": { nacimiento: "2002-04-28", posicion: "MED" },
   "Cristóbal B": { nacimiento: "2002-04-28", posicion: "MED" },
   "Angelo G": { nacimiento: "2002-10-11", posicion: "DEL" },
