@@ -429,11 +429,14 @@ function renderTable() {
     bindPlayerRowClicks(tbody);
 
   } else if (currentTab === "finanzas") {
-    const finanzasItems = getFinanzasData();
+    const finanzasItems = getFinanzasData().map(item => ({
+      ...item,
+      abono: (item.p3000 || 0) * 500
+    }));
     const list = finanzasItems.filter(filterFn);
     const totalAbonos = list.reduce((acc, item) => acc + item.abono, 0);
 
-    formulaEl.textContent = `Cuenta activa (independiente de temporada) • Total abonos visibles: ${formatCLP(totalAbonos)}`;
+    formulaEl.textContent = `Cuenta activa (independiente de temporada) • Abono = $500 × Partidos $3.000 • Total abonos visibles: ${formatCLP(totalAbonos)}`;
     countEl.textContent = `${list.length} registros`;
 
     thead.innerHTML = `
