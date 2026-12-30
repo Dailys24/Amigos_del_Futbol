@@ -56,5 +56,5 @@ window.FINANZAS_DATA = [
   { nombre: "Guru", p2500: 1, p3000: 0, abono: 0 },
   { nombre: "Cristian invitado", p2500: 1, p3000: 0, abono: 0 },
   { nombre: "Daniel T", p2500: 0, p3000: 1, abono: 0 },
-  { nombre: "Seba", p2500: 1, p3000: 0, abono: 0 }
+  { nombre: "Seba T", p2500: 1, p3000: 0, abono: 0 }
 ];
