@@ -64,32 +64,48 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
 
-    <!-- BANNER DE CUMPLEAÑOS -->
-    <section
-      id="birthday-banner"
-      aria-live="polite"
-      class="hidden relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-zinc-900/90 px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg"
-    >
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-start sm:items-center gap-3 min-w-0">
-          <div class="shrink-0 w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-xl">
-            🎂
+    <!-- BANNER DE CUMPLEAÑOS + ÚLTIMOS / PRÓXIMOS -->
+    <section id="birthday-section" aria-live="polite" class="space-y-2">
+      <div
+        id="birthday-banner"
+        class="hidden relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-zinc-900/90 px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-xl">
+              🎂
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Celebración del Club
+              </p>
+              <div id="birthday-banner-text" class="text-sm sm:text-base font-bold text-white leading-snug mt-0.5"></div>
+            </div>
           </div>
-          <div class="min-w-0">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              Celebración del Club
-            </p>
-            <div id="birthday-banner-text" class="text-sm sm:text-base font-bold text-white leading-snug mt-0.5"></div>
-          </div>
-        </div>
 
-        <button
-          id="dismiss-birthday-banner"
-          type="button"
-          class="self-end sm:self-center shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-950/70 text-zinc-300 border border-zinc-700/80 hover:text-white hover:border-zinc-500 transition"
-        >
-          Ocultar
-        </button>
+          <button
+            id="dismiss-birthday-banner"
+            type="button"
+            class="self-end sm:self-center shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-950/70 text-zinc-300 border border-zinc-700/80 hover:text-white hover:border-zinc-500 transition"
+          >
+            Ocultar
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="birthday-strip"
+        class="rounded-xl border border-zinc-800/90 bg-zinc-900/60 px-3.5 py-2 text-[11px] sm:text-xs text-zinc-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5"
+      >
+        <div class="min-w-0 truncate">
+          <span class="font-semibold text-zinc-300">Últimos 3:</span>
+          <span id="birthday-recent-list" class="ml-1">—</span>
+        </div>
+        <div class="hidden sm:block text-zinc-700">•</div>
+        <div class="min-w-0 truncate sm:text-right">
+          <span class="font-semibold text-emerald-400/90">Próximos 3:</span>
+          <span id="birthday-upcoming-list" class="ml-1">—</span>
+        </div>
       </div>
     </section>
 
