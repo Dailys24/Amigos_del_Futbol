@@ -12,7 +12,7 @@ window.JUGADORES_DATA = {
   "Elias": { nacimiento: "1999-05-10", posicion: "DEF" },
   "Nico A": { nacimiento: "2002-04-28", posicion: "MED" },
   "Cristóbal B": { nacimiento: "2002-04-28", posicion: "MED" },
-  "Angelo G": { nacimiento: "2002-10-11", posicion: "DEL" },
+  "Angelo G": { nacimiento: "2002-10-11", posicion: "DEL", escudo: "udechile.png" },
   "Máximo V": { nacimiento: "2004-09-16", posicion: "DEL" },
   "Angelo B": { nacimiento: "2009-08-20", posicion: "DEL" }
 };
