@@ -30,6 +30,9 @@ let currentTab = "goleadores";
 let searchQuery = "";
 let playlistInitialized = false;
 
+let activePhotoAlbum = [];
+let activePhotoIndex = 0;
+
 const formatCLP = (num) => "$" + num.toLocaleString("es-CL");
 
 function escapeHtml(str) {
@@ -557,25 +560,165 @@ function renderVideos() {
   }
 }
 
+function construirFechaMeta(anio, mes, dia) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const isoKey = `${anio}-${pad(mes)}-${pad(dia)}`;
+  const displayDate = `${pad(dia)}-${pad(mes)}-${anio}`;
+  const fechaObj = new Date(anio, mes - 1, dia);
+  const valida =
+    fechaObj.getFullYear() === anio &&
+    fechaObj.getMonth() === mes - 1 &&
+    fechaObj.getDate() === dia;
+
+  if (!valida) return null;
+
+  return {
+    isoKey,
+    displayDate,
+    label: `Fotos del ${displayDate}`,
+    sortTime: fechaObj.getTime()
+  };
+}
+
+function extraerFechaFoto(texto) {
+  const limpio = String(texto || "");
+
+  // 1) dd-mm-yyyy, dd/mm/yyyy o dd_mm_yyyy (acepta "(7)", " (7)", "-1", etc. después)
+  const dmyMatch = limpio.match(/(?:^|[^\d])(\d{1,2})[-/_](\d{1,2})[-/_](\d{4})(?=$|[^\d])/);
+  if (dmyMatch) {
+    const dia = Number(dmyMatch[1]);
+    const mes = Number(dmyMatch[2]);
+    const anio = Number(dmyMatch[3]);
+    const meta = construirFechaMeta(anio, mes, dia);
+    if (meta) return meta;
+  }
+
+  // 2) yyyy-mm-dd, yyyy/mm/dd o yyyy_mm_dd
+  const ymdMatch = limpio.match(/(?:^|[^\d])(\d{4})[-/_](\d{1,2})[-/_](\d{1,2})(?=$|[^\d])/);
+  if (ymdMatch) {
+    const anio = Number(ymdMatch[1]);
+    const mes = Number(ymdMatch[2]);
+    const dia = Number(ymdMatch[3]);
+    const meta = construirFechaMeta(anio, mes, dia);
+    if (meta) return meta;
+  }
+
+  return null;
+}
+
 function parsePhotoItem(entry) {
   const raw = typeof entry === "string" ? entry : (entry?.archivo || "");
   const fileName = raw.split("/").pop();
   const baseName = fileName.replace(/\.[^.]+$/, "");
   const src = raw.includes("/") ? raw : `data/fotos/${raw}`;
 
+  const fechaExplicita = typeof entry === "object" && entry?.fecha
+    ? extraerFechaFoto(entry.fecha)
+    : null;
+  const fechaDetectada = fechaExplicita || extraerFechaFoto(baseName) || extraerFechaFoto(raw);
+
   return {
     src,
+    fileName,
     baseName,
-    titulo: `Foto tomada el ${baseName}`
+    titulo: `Foto tomada el ${baseName}`,
+    fecha: fechaDetectada || {
+      isoKey: "sin-fecha",
+      displayDate: "Sin fecha",
+      label: "Sin fecha",
+      sortTime: -Infinity
+    }
   };
 }
 
-function openPhotoModal(src, fecha, titulo) {
+function agruparFotosPorDia(photos) {
+  const grupos = new Map();
+
+  for (const photo of photos) {
+    const key = photo.fecha.isoKey;
+    if (!grupos.has(key)) {
+      grupos.set(key, {
+        key,
+        displayDate: photo.fecha.displayDate,
+        label: photo.fecha.label,
+        sortTime: photo.fecha.sortTime,
+        items: []
+      });
+    }
+    grupos.get(key).items.push(photo);
+  }
+
+  return [...grupos.values()].sort((a, b) => {
+    if (a.key === "sin-fecha" && b.key !== "sin-fecha") return 1;
+    if (b.key === "sin-fecha" && a.key !== "sin-fecha") return -1;
+    if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+    return b.key.localeCompare(a.key);
+  });
+}
+
+function renderPhotoModalSlide() {
+  if (!activePhotoAlbum.length) return;
+
+  const total = activePhotoAlbum.length;
+  activePhotoIndex = ((activePhotoIndex % total) + total) % total;
+  const current = activePhotoAlbum[activePhotoIndex];
+
+  const imgEl = document.getElementById("modal-photo-img");
+  const counterEl = document.getElementById("modal-photo-counter");
+  const titleEl = document.getElementById("modal-photo-title");
+  const prevBtn = document.getElementById("prev-photo-btn");
+  const nextBtn = document.getElementById("next-photo-btn");
+  const thumbsEl = document.getElementById("modal-photo-thumbs");
+
+  imgEl.src = current.src;
+  imgEl.alt = current.titulo || "Foto del club";
+  titleEl.textContent = current.titulo || current.fileName;
+  counterEl.textContent = `${activePhotoIndex + 1} / ${total}`;
+
+  const showNav = total > 1;
+  prevBtn?.classList.toggle("hidden", !showNav);
+  nextBtn?.classList.toggle("hidden", !showNav);
+
+  if (thumbsEl) {
+    thumbsEl.classList.toggle("hidden", total <= 1);
+    thumbsEl.innerHTML = activePhotoAlbum
+      .map((item, idx) => {
+        const activeClass =
+          idx === activePhotoIndex
+            ? "border-emerald-400 ring-1 ring-emerald-400/50 opacity-100"
+            : "border-zinc-800 opacity-60 hover:opacity-95";
+        return `
+          <button
+            type="button"
+            data-thumb-index="${idx}"
+            class="shrink-0 w-16 h-10 rounded-lg overflow-hidden border ${activeClass} transition bg-zinc-900"
+            title="${escapeHtml(item.fileName)}"
+          >
+            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.fileName)}" class="w-full h-full object-cover" />
+          </button>
+        `;
+      })
+      .join("");
+
+    thumbsEl.querySelectorAll("[data-thumb-index]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activePhotoIndex = Number(btn.dataset.thumbIndex);
+        renderPhotoModalSlide();
+      });
+    });
+  }
+}
+
+function openPhotoAlbumModal(album, startIndex = 0) {
   const modal = document.getElementById("photo-modal");
-  document.getElementById("modal-photo-img").src = src;
-  document.getElementById("modal-photo-img").alt = titulo || "Foto del club";
-  document.getElementById("modal-photo-date").textContent = fecha || "";
-  document.getElementById("modal-photo-title").textContent = titulo || "Foto del Club";
+  if (!modal || !Array.isArray(album) || album.length === 0) return;
+
+  activePhotoAlbum = album;
+  activePhotoIndex = startIndex;
+
+  const first = album[0];
+  document.getElementById("modal-photo-date").textContent = first.fecha.label;
+  renderPhotoModalSlide();
   modal.classList.remove("hidden");
 }
 
@@ -583,6 +726,8 @@ function closePhotoModal() {
   const modal = document.getElementById("photo-modal");
   modal.classList.add("hidden");
   document.getElementById("modal-photo-img").src = "";
+  activePhotoAlbum = [];
+  activePhotoIndex = 0;
 }
 
 function closeRulesModal() {
@@ -596,54 +741,68 @@ function renderPhotos() {
   const countEl = document.getElementById("photos-count");
 
   const allPhotos = (Array.isArray(window.CLUB_PHOTOS) ? window.CLUB_PHOTOS : []).map(parsePhotoItem);
+  const groups = agruparFotosPorDia(allPhotos);
   const q = searchQuery.trim().toLowerCase();
 
-  const filtered = q
-    ? allPhotos.filter(item =>
-        item.baseName.toLowerCase().includes(q) ||
-        item.titulo.toLowerCase().includes(q)
+  const filteredGroups = q
+    ? groups.filter(
+        (g) =>
+          g.key.toLowerCase().includes(q) ||
+          g.displayDate.toLowerCase().includes(q) ||
+          g.label.toLowerCase().includes(q) ||
+          g.items.some(
+            (item) =>
+              item.fileName.toLowerCase().includes(q) ||
+              item.titulo.toLowerCase().includes(q)
+          )
       )
-    : allPhotos;
+    : groups;
 
-  countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "foto" : "fotos"}`;
+  const totalFotosFiltradas = filteredGroups.reduce((acc, g) => acc + g.items.length, 0);
+  countEl.textContent = `${filteredGroups.length} ${filteredGroups.length === 1 ? "día" : "días"} • ${totalFotosFiltradas} ${totalFotosFiltradas === 1 ? "foto" : "fotos"}`;
 
-  if (filtered.length === 0) {
+  if (filteredGroups.length === 0) {
     grid.innerHTML = "";
     emptyMsg.classList.remove("hidden");
     return;
   }
 
   emptyMsg.classList.add("hidden");
-  grid.innerHTML = filtered.map(item => {
-    const safeSrc = escapeHtml(item.src);
-    const safeBase = escapeHtml(item.baseName);
-    const safeTitulo = escapeHtml(item.titulo);
+  grid.innerHTML = filteredGroups
+    .map((group, groupIdx) => {
+      const cover = group.items[0];
+      const badgeTexto = `${group.items.length} ${group.items.length === 1 ? "foto" : "fotos"}`;
 
-    return `
-      <article
-        data-photo-src="${safeSrc}"
-        data-photo-date="${safeBase}"
-        data-photo-title="${safeTitulo}"
-        class="photo-card group bg-zinc-950/80 border border-zinc-800 rounded-xl overflow-hidden hover:border-emerald-500/50 transition cursor-pointer flex flex-col"
-      >
-        <div class="aspect-video w-full bg-zinc-900 overflow-hidden">
-          <img
-            src="${safeSrc}"
-            alt="${safeTitulo}"
-            loading="lazy"
-            class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300"
-          />
-        </div>
-        <div class="p-3 border-t border-zinc-800/70">
-          <p class="text-xs sm:text-sm font-semibold text-zinc-100 truncate">📸 ${safeTitulo}</p>
-        </div>
-      </article>
-    `;
-  }).join("");
+      return `
+        <article
+          data-album-index="${groupIdx}"
+          class="photo-album-card group bg-zinc-950/80 border border-zinc-800 rounded-xl overflow-hidden hover:border-emerald-500/50 transition cursor-pointer flex flex-col"
+        >
+          <div class="relative aspect-video w-full bg-zinc-900 overflow-hidden">
+            <img
+              src="${escapeHtml(cover.src)}"
+              alt="${escapeHtml(group.label)}"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300"
+            />
+            <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-950/85 text-emerald-300 border border-zinc-700/80 backdrop-blur-sm">
+              ${escapeHtml(badgeTexto)}
+            </span>
+          </div>
+          <div class="p-3 border-t border-zinc-800/70 flex items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm font-semibold text-zinc-100 truncate">📸 ${escapeHtml(group.label)}</p>
+            <span class="text-[11px] text-zinc-400 shrink-0">Ver álbum →</span>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
 
-  grid.querySelectorAll(".photo-card").forEach(card => {
+  grid.querySelectorAll(".photo-album-card").forEach((card) => {
     card.addEventListener("click", () => {
-      openPhotoModal(card.dataset.photoSrc, card.dataset.photoDate, card.dataset.photoTitle);
+      const idx = Number(card.dataset.albumIndex);
+      const grupo = filteredGroups[idx];
+      if (grupo) openPhotoAlbumModal(grupo.items, 0);
     });
   });
 }
@@ -709,6 +868,18 @@ document.getElementById("dismiss-birthday-banner")?.addEventListener("click", ()
   document.getElementById("birthday-banner")?.classList.add("hidden");
 });
 
+document.getElementById("prev-photo-btn")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  activePhotoIndex -= 1;
+  renderPhotoModalSlide();
+});
+
+document.getElementById("next-photo-btn")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  activePhotoIndex += 1;
+  renderPhotoModalSlide();
+});
+
 document.getElementById("close-photo-modal").addEventListener("click", closePhotoModal);
 document.getElementById("photo-modal").addEventListener("click", (e) => {
   if (e.target.id === "photo-modal") closePhotoModal();
@@ -725,6 +896,22 @@ document.getElementById("rules-modal")?.addEventListener("click", (e) => {
   if (e.target.id === "rules-modal") closeRulesModal();
 });
 document.addEventListener("keydown", (e) => {
+  const photoModal = document.getElementById("photo-modal");
+  const photoModalOpen = photoModal && !photoModal.classList.contains("hidden");
+
+  if (photoModalOpen && activePhotoAlbum.length > 1) {
+    if (e.key === "ArrowLeft") {
+      activePhotoIndex -= 1;
+      renderPhotoModalSlide();
+      return;
+    }
+    if (e.key === "ArrowRight") {
+      activePhotoIndex += 1;
+      renderPhotoModalSlide();
+      return;
+    }
+  }
+
   if (e.key === "Escape") {
     closePhotoModal();
     closePlayerModal();
