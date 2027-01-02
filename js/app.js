@@ -759,7 +759,7 @@ function renderPhotos() {
     : groups;
 
   const totalFotosFiltradas = filteredGroups.reduce((acc, g) => acc + g.items.length, 0);
-  countEl.textContent = `${filteredGroups.length} ${filteredGroups.length === 1 ? "día" : "días"} • ${totalFotosFiltradas} ${totalFotosFiltradas === 1 ? "foto" : "fotos"}`;
+  countEl.textContent = `${totalFotosFiltradas} ${totalFotosFiltradas === 1 ? "foto" : "fotos"}`;
 
   if (filteredGroups.length === 0) {
     grid.innerHTML = "";
