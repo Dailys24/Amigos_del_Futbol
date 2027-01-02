@@ -3,7 +3,7 @@ window.JUGADORES_DATA = {
   "Pato dad": { nacimiento: "1964-09-01", posicion: "DEF" },
   "Christian dad": { nacimiento: "1967-01-31", posicion: "MED" },
   "Gonzalo S": { nacimiento: "1975-08-28", posicion: "DEF" },
-  "Miguel G": { nacimiento: "1983-06-04" },
+  "Miguel G": { nacimiento: "1983-06-04",posicion: "DEL" },
   "Cristian M": { nacimiento: "1989-05-24", posicion: "MED" },
   "Nico V": { nacimiento: "1989-11-04", posicion: "MED" },
   "Jorge V": { nacimiento: "1993-11-15", posicion: "MED" },
