@@ -47,6 +47,20 @@ function normalizarNombre(nombre) {
   return String(nombre || "").trim().toLowerCase();
 }
 
+function obtenerIniciales(nombre) {
+  const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return "ADF";
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
+function resolverRutaEscudo(escudo) {
+  const raw = String(escudo || "").trim();
+  if (!raw) return "";
+  if (raw.includes("/")) return raw;
+  return `data/escudos/${raw}`;
+}
+
 function getJugadorFicha(nombre) {
   const catalogo = window.JUGADORES_DATA || {};
   if (catalogo[nombre]) return catalogo[nombre];
@@ -311,8 +325,9 @@ function openPlayerModal(nombre) {
 
   const ficha = getJugadorFicha(nombre);
   const edad = ficha ? calcularEdad(ficha.nacimiento) : null;
-  const posicionTexto = ficha?.posicion
-    ? (POSICIONES_LABEL[ficha.posicion] || ficha.posicion)
+  const codigoPos = ficha?.posicion || "";
+  const posicionTexto = codigoPos
+    ? (POSICIONES_LABEL[codigoPos] || codigoPos)
     : "Posición sin registrar";
 
   const metaPartes = [posicionTexto];
@@ -325,6 +340,37 @@ function openPlayerModal(nombre) {
   document.getElementById("player-modal-meta").textContent = metaPartes.join(" • ");
   document.getElementById("player-total-pj").textContent = historial.totalPj;
   document.getElementById("player-total-goals").textContent = historial.totalGoles;
+
+  // Carta FIFA
+  const logoImg = document.getElementById("fifa-card-club-logo");
+  const logoFallback = document.getElementById("fifa-card-club-fallback");
+  const rutaEscudo = resolverRutaEscudo(ficha?.escudo);
+
+  if (logoImg && logoFallback) {
+    if (rutaEscudo) {
+      logoImg.onload = () => {
+        logoImg.classList.remove("hidden");
+        logoFallback.classList.add("hidden");
+      };
+      logoImg.onerror = () => {
+        logoImg.classList.add("hidden");
+        logoFallback.classList.remove("hidden");
+      };
+      logoImg.src = rutaEscudo;
+    } else {
+      logoImg.removeAttribute("src");
+      logoImg.classList.add("hidden");
+      logoFallback.classList.remove("hidden");
+    }
+  }
+
+  document.getElementById("fifa-card-pos").textContent = codigoPos || "—";
+  document.getElementById("fifa-card-age").textContent = edad !== null ? `${edad} años` : "—";
+  document.getElementById("fifa-card-initials").textContent = obtenerIniciales(nombre);
+  document.getElementById("fifa-card-name").textContent = nombre;
+  document.getElementById("fifa-card-pj").textContent = historial.totalPj;
+  document.getElementById("fifa-card-goals").textContent = historial.totalGoles;
+  document.getElementById("fifa-card-awards-count").textContent = premios.length;
 
   const awardsEl = document.getElementById("player-awards-list");
   if (premios.length === 0) {
@@ -583,7 +629,6 @@ function construirFechaMeta(anio, mes, dia) {
 function extraerFechaFoto(texto) {
   const limpio = String(texto || "");
 
-  // 1) dd-mm-yyyy, dd/mm/yyyy o dd_mm_yyyy (acepta "(7)", " (7)", "-1", etc. después)
   const dmyMatch = limpio.match(/(?:^|[^\d])(\d{1,2})[-/_](\d{1,2})[-/_](\d{4})(?=$|[^\d])/);
   if (dmyMatch) {
     const dia = Number(dmyMatch[1]);
@@ -593,7 +638,6 @@ function extraerFechaFoto(texto) {
     if (meta) return meta;
   }
 
-  // 2) yyyy-mm-dd, yyyy/mm/dd o yyyy_mm_dd
   const ymdMatch = limpio.match(/(?:^|[^\d])(\d{4})[-/_](\d{1,2})[-/_](\d{1,2})(?=$|[^\d])/);
   if (ymdMatch) {
     const anio = Number(ymdMatch[1]);
@@ -759,7 +803,7 @@ function renderPhotos() {
     : groups;
 
   const totalFotosFiltradas = filteredGroups.reduce((acc, g) => acc + g.items.length, 0);
-  countEl.textContent = `${totalFotosFiltradas} ${totalFotosFiltradas === 1 ? "foto" : "fotos"}`;
+  countEl.textContent = `${filteredGroups.length} ${filteredGroups.length === 1 ? "día" : "días"} • ${totalFotosFiltradas} ${totalFotosFiltradas === 1 ? "foto" : "fotos"}`;
 
   if (filteredGroups.length === 0) {
     grid.innerHTML = "";
