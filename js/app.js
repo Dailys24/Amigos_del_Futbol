@@ -18,6 +18,11 @@ const POSICIONES_LABEL = {
   ARQ: "Arquero"
 };
 
+const MESES_CORTOS = [
+  "ene", "feb", "mar", "abr", "may", "jun",
+  "jul", "ago", "sep", "oct", "nov", "dic"
+];
+
 const ANIO_MAS_RECIENTE = TEMPORADAS_DISPONIBLES[TEMPORADAS_DISPONIBLES.length - 1].id;
 
 let currentSeason = ANIO_MAS_RECIENTE;
@@ -48,17 +53,28 @@ function getJugadorFicha(nombre) {
   return match ? match[1] : null;
 }
 
-function calcularEdad(nacimientoStr, fechaReferencia = new Date()) {
+function parsearNacimiento(nacimientoStr) {
   if (!nacimientoStr || typeof nacimientoStr !== "string") return null;
   const partes = nacimientoStr.split("-").map(Number);
   if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+  const [anio, mes, dia] = partes;
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+  return { anio, mes, dia };
+}
 
-  const [anioNac, mesNac, diaNac] = partes;
-  let edad = fechaReferencia.getFullYear() - anioNac;
+function formatearDiaMes(dia, mes) {
+  return `${dia} ${MESES_CORTOS[mes - 1]}`;
+}
+
+function calcularEdad(nacimientoStr, fechaReferencia = new Date()) {
+  const nac = parsearNacimiento(nacimientoStr);
+  if (!nac) return null;
+
+  let edad = fechaReferencia.getFullYear() - nac.anio;
   const mesActual = fechaReferencia.getMonth() + 1;
   const diaActual = fechaReferencia.getDate();
 
-  if (mesActual < mesNac || (mesActual === mesNac && diaActual < diaNac)) {
+  if (mesActual < nac.mes || (mesActual === nac.mes && diaActual < nac.dia)) {
     edad -= 1;
   }
   return edad;
@@ -92,40 +108,105 @@ function obtenerCumpleanosHoy(fechaReferencia = new Date()) {
 
   return Object.entries(catalogo)
     .map(([nombre, info]) => {
-      const nacimiento = info?.nacimiento;
-      if (!nacimiento || typeof nacimiento !== "string") return null;
+      const nac = parsearNacimiento(info?.nacimiento);
+      if (!nac || nac.mes !== mesHoy || nac.dia !== diaHoy) return null;
+      return { nombre, edad: anioHoy - nac.anio };
+    })
+    .filter(Boolean);
+}
 
-      const partes = nacimiento.split("-").map(Number);
-      if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+function obtenerCercanosCumpleanos(fechaReferencia = new Date(), cantidad = 3) {
+  const catalogo = window.JUGADORES_DATA || {};
+  const anioHoy = fechaReferencia.getFullYear();
+  const inicioHoy = new Date(anioHoy, fechaReferencia.getMonth(), fechaReferencia.getDate());
+  const msPorDia = 86400000;
 
-      const [anioNac, mesNac, diaNac] = partes;
-      if (mesNac !== mesHoy || diaNac !== diaHoy) return null;
+  const registros = Object.entries(catalogo)
+    .map(([nombre, info]) => {
+      const nac = parsearNacimiento(info?.nacimiento);
+      if (!nac) return null;
+
+      let proximo = new Date(anioHoy, nac.mes - 1, nac.dia);
+      if (proximo < inicioHoy) {
+        proximo = new Date(anioHoy + 1, nac.mes - 1, nac.dia);
+      }
+      const diasHasta = Math.round((proximo - inicioHoy) / msPorDia);
+
+      let ultimo = new Date(anioHoy, nac.mes - 1, nac.dia);
+      if (ultimo >= inicioHoy) {
+        ultimo = new Date(anioHoy - 1, nac.mes - 1, nac.dia);
+      }
+      const diasDesde = Math.round((inicioHoy - ultimo) / msPorDia);
 
       return {
         nombre,
-        edad: anioHoy - anioNac
+        dia: nac.dia,
+        mes: nac.mes,
+        diasHasta,
+        diasDesde
       };
     })
     .filter(Boolean);
+
+  const proximos = registros
+    .filter((r) => r.diasHasta > 0)
+    .sort((a, b) => a.diasHasta - b.diasHasta || a.nombre.localeCompare(b.nombre, "es"))
+    .slice(0, cantidad);
+
+  const ultimos = registros
+    .filter((r) => r.diasDesde > 0)
+    .sort((a, b) => a.diasDesde - b.diasDesde || a.nombre.localeCompare(b.nombre, "es"))
+    .slice(0, cantidad);
+
+  return { ultimos, proximos };
 }
 
 function renderBirthdayBanner() {
   const banner = document.getElementById("birthday-banner");
   const textEl = document.getElementById("birthday-banner-text");
-  if (!banner || !textEl) return;
+  const recentEl = document.getElementById("birthday-recent-list");
+  const upcomingEl = document.getElementById("birthday-upcoming-list");
 
   const cumpleaneros = obtenerCumpleanosHoy();
-  if (cumpleaneros.length === 0) {
-    banner.classList.add("hidden");
-    return;
+  if (banner && textEl) {
+    if (cumpleaneros.length === 0) {
+      banner.classList.add("hidden");
+    } else {
+      const mensajes = cumpleaneros.map(
+        (j) => `¡Hoy es el cumpleaños número ${j.edad} de ${escapeHtml(j.nombre)}!`
+      );
+      textEl.innerHTML = mensajes.join(' <span class="text-amber-300 mx-1.5">•</span> ');
+      banner.classList.remove("hidden");
+    }
   }
 
-  const mensajes = cumpleaneros.map(
-    (j) => `¡Hoy es el cumpleaños número ${j.edad} de ${escapeHtml(j.nombre)}!`
-  );
+  const { ultimos, proximos } = obtenerCercanosCumpleanos();
 
-  textEl.innerHTML = mensajes.join(' <span class="text-amber-300 mx-1.5">•</span> ');
-  banner.classList.remove("hidden");
+  if (recentEl) {
+    recentEl.innerHTML = ultimos.length
+      ? ultimos
+          .map(
+            (j) =>
+              `<button type="button" data-player-link="${escapeHtml(j.nombre)}" class="hover:text-zinc-100 underline decoration-zinc-700 underline-offset-2 transition">${escapeHtml(j.nombre)} (${formatearDiaMes(j.dia, j.mes)})</button>`
+          )
+          .join(' <span class="text-zinc-600">·</span> ')
+      : "—";
+  }
+
+  if (upcomingEl) {
+    upcomingEl.innerHTML = proximos.length
+      ? proximos
+          .map(
+            (j) =>
+              `<button type="button" data-player-link="${escapeHtml(j.nombre)}" class="hover:text-emerald-300 underline decoration-emerald-900 underline-offset-2 transition">${escapeHtml(j.nombre)} (${formatearDiaMes(j.dia, j.mes)})</button>`
+          )
+          .join(' <span class="text-zinc-600">·</span> ')
+      : "—";
+  }
+
+  document.querySelectorAll("#birthday-strip [data-player-link]").forEach((btn) => {
+    btn.addEventListener("click", () => openPlayerModal(btn.dataset.playerLink));
+  });
 }
 
 function obtenerGanadoresMaximo(items, getValue) {
