@@ -342,6 +342,17 @@ function openPlayerModal(nombre) {
   document.getElementById("player-total-goals").textContent = historial.totalGoles;
 
   // Carta FIFA
+  // Carta de cumpleaños: solo el día exacto, según la fecha del dispositivo
+  const fondo = document.querySelector(".carta-fondo");
+  if (fondo) {
+    const esCumple = obtenerCumpleanosHoy().some(
+      (j) => normalizarNombre(j.nombre) === normalizarNombre(nombre)
+    );
+    fondo.dataset.oro = fondo.dataset.oro || fondo.getAttribute("src");
+    fondo.src = esCumple ? fondo.dataset.cumple : fondo.dataset.oro;
+    fondo.parentElement.classList.toggle("carta-cumple", esCumple);
+  }
+
   const logoImg = document.getElementById("fifa-card-club-logo");
   const logoFallback = document.getElementById("fifa-card-club-fallback");
   const rutaEscudo = resolverRutaEscudo(ficha?.escudo);
