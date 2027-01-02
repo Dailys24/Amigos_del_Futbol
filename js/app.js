@@ -364,9 +364,8 @@ function openPlayerModal(nombre) {
     }
   }
 
-  document.getElementById("fifa-card-pos").textContent = codigoPos || "—";
+  document.getElementById("fifa-card-pos").textContent = codigoPos ? posicionTexto : "—";
   document.getElementById("fifa-card-age").textContent = edad !== null ? `${edad} años` : "—";
-  document.getElementById("fifa-card-initials").textContent = obtenerIniciales(nombre);
   document.getElementById("fifa-card-name").textContent = nombre;
   document.getElementById("fifa-card-pj").textContent = historial.totalPj;
   document.getElementById("fifa-card-goals").textContent = historial.totalGoles;
