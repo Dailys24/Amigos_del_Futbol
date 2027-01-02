@@ -215,7 +215,7 @@
       <div class="px-4 py-3 bg-zinc-900/90 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-white">Galería de Fotos del Club</h2>
-          <p class="text-xs text-zinc-400">Porque los buenos momentos son para siempre</p>
+          <p class="text-xs text-zinc-400">Agrupadas automáticamente por día • Haz clic en una fecha para ver el álbum</p>
         </div>
         <span id="photos-count" class="text-xs font-medium text-zinc-300"></span>
       </div>
@@ -228,25 +228,48 @@
       </div>
     </section>
 
-    <!-- MODAL PARA VER FOTO AMPLIADA -->
+    <!-- MODAL PARA VER ÁLBUM DE FOTOS POR DÍA -->
     <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm p-4 flex items-center justify-center">
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
         <div class="px-4 py-3 bg-zinc-950/90 border-b border-zinc-800 flex items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p id="modal-photo-date" class="text-xs font-semibold text-emerald-400"></p>
-            <h3 id="modal-photo-title" class="text-sm font-bold text-white"></h3>
+            <h3 id="modal-photo-title" class="text-sm font-bold text-white truncate"></h3>
           </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="modal-photo-counter" class="text-xs font-mono text-zinc-400"></span>
+            <button
+              id="close-photo-modal"
+              type="button"
+              class="px-3 py-1 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition"
+            >
+              Cerrar ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="relative bg-black flex items-center justify-center min-h-[260px] max-h-[68vh] overflow-hidden">
+          <img id="modal-photo-img" src="" alt="" class="max-h-[68vh] w-auto object-contain" />
+
           <button
-            id="close-photo-modal"
+            id="prev-photo-btn"
             type="button"
-            class="px-3 py-1 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition"
+            aria-label="Foto anterior"
+            class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/80 border border-zinc-700 text-white hover:bg-zinc-800 transition flex items-center justify-center text-sm font-bold"
           >
-            Cerrar ✕
+            ‹
+          </button>
+          <button
+            id="next-photo-btn"
+            type="button"
+            aria-label="Foto siguiente"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/80 border border-zinc-700 text-white hover:bg-zinc-800 transition flex items-center justify-center text-sm font-bold"
+          >
+            ›
           </button>
         </div>
-        <div class="bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
-          <img id="modal-photo-img" src="" alt="" class="max-h-[75vh] w-auto object-contain" />
-        </div>
+
+        <div id="modal-photo-thumbs" class="px-4 py-2.5 bg-zinc-950/90 border-t border-zinc-800 flex items-center gap-2 overflow-x-auto"></div>
       </div>
     </div>
 
