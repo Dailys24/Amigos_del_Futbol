@@ -1,83 +1,95 @@
-# Liga Futbolito — Dashboard de Estadísticas e Historial
+Amigos del Fútbol — Sitio Oficial de Estadísticas e Historial
 
-Aplicación web estática (*dark mode*, *responsive* para móvil y escritorio) para consultar y mantener el historial de estadísticas y finanzas del grupo de futbolito por temporada.
+Aplicación web estática diseñada para administrar las estadísticas competitivas, finanzas, galería multimedia y perfiles de jugadores de la liga Amigos del Fútbol. No requiere servidor ni base de datos; funciona leyendo archivos de datos en JavaScript puro.
 
-## Propósito del proyecto
+✨ Características Principales
 
-Centralizar en un enlace público gratuito (alojado en **GitHub Pages**) las tablas de rendimiento y pagos de cada fecha sin depender de bases de datos externas ni servidores de pago:
+Gestión Multitemporada: Selector de años (2026, 2027, etc.) en la cabecera. Toma por defecto la temporada más reciente registrada.
 
-* **Resumen de líderes:** Calcula automáticamente los punteros de **Mejor Goleador**, **Mejor Arquero** y **Mejor Viejo Crack**.
-* **Tablas interactivas y buscador:** Permite filtrar jugadores en tiempo real y navegar entre **Goleadores**, **Arqueros**, **Viejos Crack** y **Finanzas y Cancha**.
-* **Historial por año:** Separa los datos por temporada para conservar el registro de años anteriores intacto cuando arranca un nuevo año.
+Tablas Competitivas y Premios:
 
----
+Goleadores: Ordenado por goles totales y partidos jugados (PJ), mostrando promedio de gol (Goles / PJ).
 
-## Estructura de archivos
+Arqueros: Fórmula de 15 pts base menos los goles recibidos en la fecha.
 
-```text
-futbol-liga/
-├── index.html          # Estructura visual, pestañas, buscador y selector de año
+Viejos Crack: Fórmula de (PJ × 5 pts) + (Goles × 0.5 pts).
+
+Tarjetas de Líderes: Resumen superior con el puntero actual de cada categoría.
+
+Finanzas y Cancha (Global):
+
+Funciona de manera independiente a la temporada competitiva.
+
+Cálculo automático de abonos: El "Abono Aportado" se calcula al vuelo en js/app.js con la fórmula $500 × Partidos $3.000, evitando editar montos a mano en los datos.
+
+Sistema de Cumpleaños:
+
+Banner de celebración: Se activa automáticamente el día exacto del cumpleaños de un integrante. Incluye botón para ocultar solo la alerta del día.
+
+Sub-barra permanente: Muestra de forma compacta los Últimos 3 y Próximos 3 cumpleaños respecto a la fecha actual (en orden circular). Cada nombre es clicable y abre la ficha del jugador.
+
+Ficha de Jugador (Modal): Al hacer clic en cualquier jugador (desde las tablas o la barra de cumpleaños), se muestra su posición, edad actual, total histórico de PJ y goles acumulados, y los premios ganados por temporada.
+
+Multimedia y Comunidad:
+
+Videos: Reproductor integrado con la playlist oficial del club en YouTube.
+
+Fotos: Galería con vista ampliada (modal) y buscador por fecha o título.
+
+Reglas del Club: Modal informativo de bienvenida con el reglamento de inscripción, reservas, pagos y convivencia.
+
+Buscador en Vivo: Filtra jugadores en las tablas o fotos en la galería al instante.
+
+📁 Estructura del Proyecto
+
+├── index.html          # Estructura principal, estilos (Tailwind CDN) y modales
 ├── js/
-│   └── app.js          # Lógica de ordenamiento, fórmulas, líderes y renderizado
+│   └── app.js          # Lógica principal, renderizado de tablas, cumpleaños y cálculos
 └── data/
-    └── 2026.js         # Datos de la temporada 2026 (base actual en Fecha 55)
-```
+    ├── 2026.js         # Datos competitivos temporada 2026
+    ├── 2027.js         # Datos competitivos temporada 2027 (temporada activa)
+    ├── finanzas.js     # Registro global de partidos ($2.500 / $3.000)
+    ├── jugadores.js    # Catálogo de jugadores (fechas de nacimiento y posiciones)
+    ├── fotos.js        # Lista de imágenes de la galería
+    └── fotos/          # Carpeta con los archivos de imagen del club
 
----
 
-## Cómo actualizar las tablas en una nueva fecha
+🛠️ Cómo Actualizar los Datos
 
-1. Abre el archivo de la temporada activa (por ejemplo, `data/2026.js`) directamente en GitHub o en tu editor local.
-2. Actualiza `tituloFecha` con la nueva jornada o enfrentamiento.
-3. Modifica los arreglos correspondientes dentro de `window.SEASON_DATA["2026"]`:
-   * **`goleadores`:** `{ nombre, pj, goles }`. El promedio (`goles / pj`) y el orden del ranking se calculan solos.
-   * **`arqueros`:** `{ nombre, pj, golesContra, puntaje }`.
-   * **`viejosCrack`:** `{ nombre, pj, goles }`. El puntaje (`pj * 5 + goles * 0.5`) se calcula automáticamente.
-   * **`finanzas`:** `{ nombre, p2500, p3000, abono }`. El total de abonos visibles se suma automáticamente.
-4. Guarda o haz *commit* de los cambios. GitHub Pages publica la actualización en menos de un minuto.
+1. Finanzas (data/finanzas.js)
 
-> **Tip:** Puedes pegar los resultados de la nueva fecha en el chat y pedir que generen el bloque actualizado de `data/2026.js` para copiar y pegar sin errores de sintaxis.
+Solo debes actualizar los contadores p2500 y p3000. No es necesario incluir ni editar el campo abono, ya que se calcula automáticamente en js/app.js.
 
----
-
-## Cómo agregar un nuevo año (ej. 2027, 2028)
-
-1. **Crear el archivo de datos:** Crea `data/2027.js` usando la misma estructura y asignando el objeto a `window.SEASON_DATA["2027"]`:
-
-```javascript
-window.SEASON_DATA = window.SEASON_DATA || {};
-
-window.SEASON_DATA["2027"] = {
-  anio: "2027",
-  tituloFecha: "Temporada 2027 • Fecha 1",
-  goleadores: [],
-  arqueros: [],
-  viejosCrack: [],
-  finanzas: []
-};
-```
-
-2. **Vincular el script en `index.html`:** Agrega la etiqueta `<script>` justo debajo del año anterior:
-
-```html
-<script src="data/2026.js"></script>
-<script src="data/2027.js"></script>
-```
-
-3. **Registrar el año en `js/app.js`:** Añade la entrada en `TEMPORADAS_DISPONIBLES` (pon `"2027"` al inicio si deseas que abra por defecto en el año nuevo):
-
-```javascript
-const TEMPORADAS_DISPONIBLES = [
-  { id: "2027", label: "2027" },
-  { id: "2026", label: "2026" }
+window.FINANZAS_DATA = [
+  { nombre: "Eddy", p2500: 0, p3000: 5 },
+  { nombre: "Diego A", p2500: 0, p3000: 1 }
 ];
-```
 
----
 
-## Despliegue en GitHub Pages
+2. Jugadores (data/jugadores.js)
 
-1. Sube los archivos al repositorio en GitHub.
-2. Ve a **Settings > Pages**.
-3. En **Branch**, selecciona `main` y la carpeta `/ (root)`, luego guarda.
-4. Accede al enlace generado (`https://<usuario>.github.io/<repositorio>/`).
+Usa el formato de fecha AAAA-MM-DD y los códigos de posición válidos (ARQ, DEF, MED, DEL). Asegúrate de que el nombre coincida exactamente con el usado en los archivos de temporada (2026.js, 2027.js, etc.) para que el historial y los premios se crucen correctamente.
+
+window.JUGADORES_DATA = {
+  "Jorge dad": { nacimiento: "1963-01-02", posicion: "MED" },
+  "Elias": { nacimiento: "1999-05-10", posicion: "DEF" }
+};
+
+
+3. Agregar una Nueva Temporada (ej. 2028)
+
+Crea el archivo data/2028.js siguiendo la estructura de data/2027.js.
+
+Agrega <script src="data/2028.js"></script> en index.html (antes de js/app.js).
+
+Añade { id: "2028", label: "2028" } al final del arreglo TEMPORADAS_DISPONIBLES en js/app.js.
+
+4. Agregar Fotos (data/fotos.js)
+
+Guarda la imagen dentro de la carpeta data/fotos/.
+
+Agrega el nombre del archivo al arreglo window.CLUB_PHOTOS en data/fotos.js.
+
+🚀 Uso Local
+
+Al ser un sitio estático, basta con abrir index.html en cualquier navegador moderno o alojarlo en plataformas gratuitas como GitHub Pages, Netlify o Vercel.
